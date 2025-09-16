@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Health Care Chatbot</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f5f5f5;
+        display: flex;
+    }
+    /* Sidebar */
+    .sidebar {
+        width: 250px;
+        background-color: #fff;
+        height: 100vh;
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 20px;
+    }
+    .sidebar img {
+        width: 100px;
+        margin-bottom: 15px;
+    }
+    .sidebar h2 {
+        margin: 0 0 20px 0;
+        text-align: center;
+    }
+    .sidebar a {
+        text-decoration: none;
+        color: #333;
+        margin: 8px 0;
+        width: 100%;
+        text-align: center;
+        padding: 10px 0;
+        border-radius: 5px;
+    }
+    .sidebar a:hover {background-color: #f0f0f0;}
+
+    /* Chat container */
+    .chat-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+    .chat-header {
+        background-color: #fff;
+        padding: 15px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    /* Chat messages */
+    .chat-box {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background-color: #eaeaea;
+        display: flex;
+        flex-direction: column;
+    }
+    .message {
+        max-width: 60%;
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 20px;
+        line-height: 1.4;
+    }
+    .user-msg {
+        background-color: #4CAF50;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 0;
+    }
+    .bot-msg {
+        background-color: #fff;
+        color: #333;
+        align-self: flex-start;
+        border-bottom-left-radius: 0;
+    }
+
+    /* Input & Suggestions */
+    .chat-input {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        background-color: #fff;
+        box-shadow: 0 -1px 3px rgba(0,0,0,0.1);
+    }
+    .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 8px; /* small gap above search bar */
+    }
+    .suggestion {
+        background-color: #4CAF50;
+        color: white;
+        padding: 6px 12px;
+        margin: 4px;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.2s;
+    }
+    .suggestion:hover {background-color: #45a049;}
+
+    .chat-input-row {
+        display: flex;
+    }
+    .chat-input input {
+        flex: 1;
+        padding: 10px 15px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+    .chat-input button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 0 20px;
+        margin-left: 10px;
+        border-radius: 20px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <img src="data:image/png;base64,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" alt="AI Stethoscope Logo">
+    <h2>AI Doctor</h2>
+    <a href="#">Home</a>
+    <a href="#">Symptoms</a>
+    <a href="#">Preventive Tips</a>
+    <a href="#">Contact</a>
+</div>
+
+<!-- Chat Area -->
+<div class="chat-container">
+    <div class="chat-header">Health Chatbot</div>
+
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="chat-input">
+        <!-- Suggestions just above search bar -->
+        <div class="suggestions" id="suggestions">
+            <div class="suggestion">Fever</div>
+            <div class="suggestion">Cough & Cold</div>
+            <div class="suggestion">Headache</div>
+            <div class="suggestion">Stomach Pain</div>
+            <div class="suggestion">Diarrhea</div>
+            <div class="suggestion">Stress</div>
+            <div class="suggestion">Healthy Diet</div>
+            <div class="suggestion">Exercise Tips</div>
+        </div>
+
+        <div class="chat-input-row">
+            <input type="text" id="user-inpuhttps://sdmntprwestus.oaiusercontent.com/files/00000000-4424-6230-b223-1c5efea98799/raw?se=2025-09-16T15%3A45%3A36Z&sp=r&sv=2024-08-04&sr=b&scid=3318b61c-358e-5900-8aa9-498091dc9ec3&skoid=0b778285-7b0b-4cdc-ac3b-fb93e8c3686f&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2025-09-15T22%3A13%3A19Z&ske=2025-09-16T22%3A13%3A19Z&sks=b&skv=2024-08-04&sig=6D7DZBnku79kOCALweb37lAFtFA/2ZjopF6Vg4Q///U%3Dt" placeholder="Type your health query...">
+            <button onclick="sendMessage()">Send</button>
+            <button onclick="voiceInput()">🎤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chat-box');
+const userInput = document.getElementById('user-input');
+
+// Clickable suggestions
+document.querySelectorAll('.suggestion').forEach(item => {
+    item.addEventListener('click', () => {
+        userInput.value = item.textContent;
+        sendMessage();
+    });
+});
+
+function sendMessage() {
+    let text = userInput.value.trim();
+    if(text === "") return;
+    addMessage(text, 'user');
+    userInput.value = '';
+    generateResponse(text);
+}
+
+function addMessage(text, sender) {
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message', sender === 'user' ? 'user-msg' : 'bot-msg');
+    msgDiv.textContent = text;
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    if(sender === 'bot') speakText(text);
+}
+
+// Simple unique responses
+function generateResponse(input) {
+    input = input.toLowerCase();
+    let response = "I'm here to help! Could you provide more details?";
+    if(input.includes("fever")) response = "Stay hydrated and rest. See a doctor if temperature exceeds 102°F.";
+    else if(input.includes("cough") || input.includes("cold")) response = "Warm fluids, rest, and avoid cold drinks. Seek help if it lasts more than a week.";
+    else if(input.includes("headache")) response = "Hydrate, rest your eyes, and reduce stress. Persistent pain needs medical check.";
+    else if(input.includes("stomach")) response = "Eat light, avoid oily food, and drink water. Severe pain? Visit a doctor.";
+    else if(input.includes("diarrhea")) response = "Drink oral rehydration solutions and bland food. Severe or bloody? Seek care.";
+    else if(input.includes("stress")) response = "Practice deep breathing, meditation, and regular sleep. Share feelings with someone.";
+    else if(input.includes("diet")) response = "Balanced meals with fruits, vegetables, proteins, and plenty of water keep you healthy.";
+    else if(input.includes("exercise")) response = "Aim for at least 30 mins of moderate activity daily like brisk walking or cycling.";
+    addMessage(response, 'bot');
+}
+
+// Voice Output
+function speakText(text) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    speechSynthesis.speak(utterance);
+}
+
+// Voice Input
+function voiceInput() {
+    if(!('webkitSpeechRecognition' in window)) {
+        alert("Speech recognition not supported in your browser.");
+        return;
+    }
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.start();
+    recognition.onresult = e => {
+        const voiceText = e.results[0][0].transcript;
+        userInput.value = voiceText;
+        sendMessage();
+    };
+}
+
+// Send with Enter key
+userInput.addEventListener("keypress", e => {
+    if(e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
